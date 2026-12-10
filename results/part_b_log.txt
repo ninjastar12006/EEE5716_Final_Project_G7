@@ -1,0 +1,197 @@
+k=2 N=    500 seed=0 holdout=0.7665 epochs=125 time=   1.0s
+k=2 N=    500 seed=1 holdout=0.6053 epochs=221 time=   1.3s
+k=2 N=    500 seed=2 holdout=0.5638 epochs= 88 time=   0.5s
+k=2 N=    500 seed=3 holdout=0.5682 epochs= 90 time=   0.6s
+k=2 N=    500 seed=4 holdout=0.5979 epochs=120 time=   0.5s
+k=2 N=   1000 seed=0 holdout=0.9379 epochs=167 time=   1.9s
+k=2 N=   1000 seed=1 holdout=0.9375 epochs=287 time=   2.5s
+k=2 N=   1000 seed=2 holdout=0.9378 epochs=229 time=   1.0s
+k=2 N=   1000 seed=3 holdout=0.9383 epochs=218 time=   0.7s
+k=2 N=   1000 seed=4 holdout=0.9372 epochs=251 time=   0.8s
+k=2 N=   2000 seed=0 holdout=0.9648 epochs=221 time=   1.3s
+k=2 N=   2000 seed=1 holdout=0.9655 epochs=235 time=   1.4s
+k=2 N=   2000 seed=2 holdout=0.9651 epochs=203 time=   1.1s
+k=2 N=   2000 seed=3 holdout=0.9652 epochs=260 time=   1.3s
+k=2 N=   2000 seed=4 holdout=0.9657 epochs=241 time=   1.1s
+k=2 N=   3000 seed=0 holdout=0.9688 epochs=159 time=   1.3s
+k=2 N=   3000 seed=1 holdout=0.9707 epochs=137 time=   1.1s
+k=2 N=   3000 seed=2 holdout=0.9710 epochs=158 time=   1.2s
+k=2 N=   3000 seed=3 holdout=0.9714 epochs=161 time=   1.2s
+k=2 N=   3000 seed=4 holdout=0.9718 epochs=253 time=   1.9s
+k=2 N=   5000 seed=0 holdout=0.9765 epochs=177 time=   2.1s
+k=2 N=   5000 seed=1 holdout=0.9782 epochs=268 time=   2.9s
+k=2 N=   5000 seed=2 holdout=0.9774 epochs=216 time=   1.8s
+k=2 N=   5000 seed=3 holdout=0.9779 epochs=234 time=   1.9s
+k=2 N=   5000 seed=4 holdout=0.9770 epochs=183 time=   1.5s
+k=2 N=  10000 seed=0 holdout=0.9817 epochs=141 time=   1.2s
+k=2 N=  10000 seed=1 holdout=0.9821 epochs=142 time=   1.1s
+k=2 N=  10000 seed=2 holdout=0.9824 epochs=231 time=   1.8s
+k=2 N=  10000 seed=3 holdout=0.9812 epochs=117 time=   0.9s
+k=2 N=  10000 seed=4 holdout=0.9833 epochs=321 time=   2.5s
+k=2 N=  20000 seed=0 holdout=0.9852 epochs=253 time=   2.5s
+k=2 N=  20000 seed=1 holdout=0.9859 epochs=113 time=   1.1s
+k=2 N=  20000 seed=2 holdout=0.9847 epochs=249 time=   2.3s
+k=2 N=  20000 seed=3 holdout=0.9837 epochs=115 time=   1.0s
+k=2 N=  20000 seed=4 holdout=0.9841 epochs=107 time=   1.1s
+k=2 N=  50000 seed=0 holdout=0.9858 epochs=173 time=   2.4s
+k=2 N=  50000 seed=1 holdout=0.9857 epochs=132 time=   1.7s
+k=2 N=  50000 seed=2 holdout=0.9866 epochs=155 time=   1.9s
+k=2 N=  50000 seed=3 holdout=0.9857 epochs= 92 time=   1.1s
+k=2 N=  50000 seed=4 holdout=0.9855 epochs=138 time=   1.7s
+k=2 N=  80000 seed=0 holdout=0.9864 epochs=121 time=   2.9s
+k=2 N=  80000 seed=1 holdout=0.9861 epochs=182 time=   5.7s
+k=2 N=  80000 seed=2 holdout=0.9861 epochs=119 time=   3.7s
+k=2 N=  80000 seed=3 holdout=0.9858 epochs=103 time=   3.0s
+k=2 N=  80000 seed=4 holdout=0.9868 epochs=159 time=   4.5s
+k=3 N=   2000 seed=0 holdout=0.9423 epochs=205 time=   1.0s
+k=3 N=   2000 seed=1 holdout=0.5064 epochs=169 time=   0.8s
+k=3 N=   2000 seed=2 holdout=0.5041 epochs=104 time=   0.5s
+k=3 N=   2000 seed=3 holdout=0.5087 epochs= 94 time=   0.4s
+k=3 N=   2000 seed=4 holdout=0.5052 epochs=124 time=   0.6s
+k=3 N=   5000 seed=0 holdout=0.9650 epochs=238 time=   2.4s
+k=3 N=   5000 seed=1 holdout=0.9657 epochs=279 time=   3.6s
+k=3 N=   5000 seed=2 holdout=0.9640 epochs=200 time=   1.9s
+k=3 N=   5000 seed=3 holdout=0.9655 epochs=248 time=   2.5s
+k=3 N=   5000 seed=4 holdout=0.9652 epochs=203 time=   2.3s
+k=3 N=  10000 seed=0 holdout=0.9725 epochs=223 time=   2.7s
+k=3 N=  10000 seed=1 holdout=0.9729 epochs=193 time=   2.3s
+k=3 N=  10000 seed=2 holdout=0.9717 epochs=179 time=   2.1s
+k=3 N=  10000 seed=3 holdout=0.9714 epochs=220 time=   2.1s
+k=3 N=  10000 seed=4 holdout=0.9704 epochs=195 time=   2.4s
+k=3 N=  20000 seed=0 holdout=0.9748 epochs=181 time=   2.3s
+k=3 N=  20000 seed=1 holdout=0.9755 epochs=263 time=   3.3s
+k=3 N=  20000 seed=2 holdout=0.9752 epochs=196 time=   2.3s
+k=3 N=  20000 seed=3 holdout=0.9753 epochs=206 time=   2.3s
+k=3 N=  20000 seed=4 holdout=0.9738 epochs=141 time=   1.7s
+k=3 N=  30000 seed=0 holdout=0.9752 epochs=131 time=   2.0s
+k=3 N=  30000 seed=1 holdout=0.9758 epochs=162 time=   2.8s
+k=3 N=  30000 seed=2 holdout=0.9751 epochs=111 time=   1.7s
+k=3 N=  30000 seed=3 holdout=0.9742 epochs=108 time=   1.8s
+k=3 N=  30000 seed=4 holdout=0.9758 epochs=145 time=   2.1s
+k=3 N=  50000 seed=0 holdout=0.9765 epochs=114 time=   2.3s
+k=3 N=  50000 seed=1 holdout=0.9776 epochs= 97 time=   2.6s
+k=3 N=  50000 seed=2 holdout=0.9763 epochs=119 time=   3.4s
+k=3 N=  50000 seed=3 holdout=0.9772 epochs= 98 time=   2.7s
+k=3 N=  50000 seed=4 holdout=0.9772 epochs= 95 time=   2.6s
+k=3 N= 100000 seed=0 holdout=0.9777 epochs=107 time=   3.8s
+k=3 N= 100000 seed=1 holdout=0.9772 epochs= 99 time=   2.9s
+k=3 N= 100000 seed=2 holdout=0.9787 epochs=139 time=   4.2s
+k=3 N= 100000 seed=3 holdout=0.9778 epochs=129 time=   4.2s
+k=3 N= 100000 seed=4 holdout=0.9784 epochs=202 time=   6.7s
+k=3 N= 180000 seed=0 holdout=0.9782 epochs=134 time=   7.7s
+k=3 N= 180000 seed=1 holdout=0.9781 epochs=158 time=   9.5s
+k=3 N= 180000 seed=2 holdout=0.9792 epochs=144 time=   8.0s
+k=3 N= 180000 seed=3 holdout=0.9784 epochs=214 time=  11.8s
+k=3 N= 180000 seed=4 holdout=0.9776 epochs=166 time=   8.9s
+k=4 N=   5000 seed=0 holdout=0.5030 epochs= 98 time=   1.1s
+k=4 N=   5000 seed=1 holdout=0.5034 epochs=160 time=   1.7s
+k=4 N=   5000 seed=2 holdout=0.5052 epochs= 70 time=   0.8s
+k=4 N=   5000 seed=3 holdout=0.4947 epochs= 74 time=   0.8s
+k=4 N=   5000 seed=4 holdout=0.5019 epochs= 96 time=   1.0s
+k=4 N=  10000 seed=0 holdout=0.5024 epochs= 72 time=   0.8s
+k=4 N=  10000 seed=1 holdout=0.4990 epochs= 61 time=   0.7s
+k=4 N=  10000 seed=2 holdout=0.4955 epochs=113 time=   1.4s
+k=4 N=  10000 seed=3 holdout=0.5041 epochs= 78 time=   0.9s
+k=4 N=  10000 seed=4 holdout=0.5043 epochs= 71 time=   0.9s
+k=4 N=  15000 seed=0 holdout=0.5124 epochs= 92 time=   1.3s
+k=4 N=  15000 seed=1 holdout=0.4929 epochs=106 time=   1.4s
+k=4 N=  15000 seed=2 holdout=0.4998 epochs= 64 time=   0.8s
+k=4 N=  15000 seed=3 holdout=0.5087 epochs= 98 time=   1.2s
+k=4 N=  15000 seed=4 holdout=0.4978 epochs= 65 time=   0.7s
+k=4 N=  20000 seed=0 holdout=0.9704 epochs=186 time=   2.4s
+k=4 N=  20000 seed=1 holdout=0.9714 epochs=126 time=   1.8s
+k=4 N=  20000 seed=2 holdout=0.9721 epochs=275 time=   3.8s
+k=4 N=  20000 seed=3 holdout=0.9720 epochs=167 time=   2.2s
+k=4 N=  20000 seed=4 holdout=0.9720 epochs=147 time=   1.7s
+k=4 N=  30000 seed=0 holdout=0.9731 epochs=146 time=   2.2s
+k=4 N=  30000 seed=1 holdout=0.9732 epochs=156 time=   2.9s
+k=4 N=  30000 seed=2 holdout=0.9732 epochs=172 time=   3.1s
+k=4 N=  30000 seed=3 holdout=0.9715 epochs=129 time=   2.1s
+k=4 N=  30000 seed=4 holdout=0.9725 epochs=185 time=   3.0s
+k=4 N=  50000 seed=0 holdout=0.9721 epochs=155 time=   3.7s
+k=4 N=  50000 seed=1 holdout=0.9731 epochs=138 time=   2.8s
+k=4 N=  50000 seed=2 holdout=0.9729 epochs=267 time=   5.3s
+k=4 N=  50000 seed=3 holdout=0.9727 epochs=115 time=   2.9s
+k=4 N=  50000 seed=4 holdout=0.9727 epochs=131 time=   3.6s
+k=4 N= 100000 seed=0 holdout=0.9744 epochs=211 time=   7.8s
+k=4 N= 100000 seed=1 holdout=0.9741 epochs=116 time=   4.6s
+k=4 N= 100000 seed=2 holdout=0.9730 epochs=105 time=   3.5s
+k=4 N= 100000 seed=3 holdout=0.9746 epochs=222 time=   7.7s
+k=4 N= 100000 seed=4 holdout=0.9738 epochs=166 time=   5.5s
+k=4 N= 480000 seed=0 holdout=0.9730 epochs=180 time=  26.1s
+k=4 N= 480000 seed=1 holdout=0.9734 epochs=104 time=  15.8s
+k=4 N= 480000 seed=2 holdout=0.9749 epochs=115 time=  19.0s
+k=4 N= 480000 seed=3 holdout=0.9746 epochs=117 time=  19.0s
+k=4 N= 480000 seed=4 holdout=0.9753 epochs=136 time=  21.2s
+k=5 N=  30000 seed=0 holdout=0.5033 epochs=204 time=   3.6s
+k=5 N=  30000 seed=1 holdout=0.4996 epochs= 77 time=   1.2s
+k=5 N=  30000 seed=2 holdout=0.5008 epochs= 85 time=   1.4s
+k=5 N=  30000 seed=3 holdout=0.4955 epochs= 63 time=   1.0s
+k=5 N=  30000 seed=4 holdout=0.5023 epochs= 65 time=   1.0s
+k=5 N=  50000 seed=0 holdout=0.5104 epochs=102 time=   2.0s
+k=5 N=  50000 seed=1 holdout=0.4976 epochs= 93 time=   2.6s
+k=5 N=  50000 seed=2 holdout=0.4949 epochs= 62 time=   1.7s
+k=5 N=  50000 seed=3 holdout=0.5006 epochs= 65 time=   1.9s
+k=5 N=  50000 seed=4 holdout=0.5027 epochs= 97 time=   2.7s
+k=5 N=  75000 seed=0 holdout=0.4984 epochs=115 time=   4.4s
+k=5 N=  75000 seed=1 holdout=0.5077 epochs= 86 time=   3.3s
+k=5 N=  75000 seed=2 holdout=0.5091 epochs= 75 time=   2.7s
+k=5 N=  75000 seed=3 holdout=0.5061 epochs= 72 time=   2.2s
+k=5 N=  75000 seed=4 holdout=0.5058 epochs=140 time=   4.4s
+k=5 N= 100000 seed=0 holdout=0.9680 epochs=164 time=   5.6s
+k=5 N= 100000 seed=1 holdout=0.5001 epochs= 76 time=   2.6s
+k=5 N= 100000 seed=2 holdout=0.5004 epochs= 82 time=   2.7s
+k=5 N= 100000 seed=3 holdout=0.9698 epochs=183 time=   6.2s
+k=5 N= 100000 seed=4 holdout=0.4938 epochs=110 time=   3.5s
+k=5 N= 150000 seed=0 holdout=0.9685 epochs=163 time=   8.2s
+k=5 N= 150000 seed=1 holdout=0.9698 epochs=251 time=  11.6s
+k=5 N= 150000 seed=2 holdout=0.4950 epochs= 81 time=   3.8s
+k=5 N= 150000 seed=3 holdout=0.5009 epochs= 83 time=   3.8s
+k=5 N= 150000 seed=4 holdout=0.9687 epochs=160 time=   7.5s
+k=5 N= 200000 seed=0 holdout=0.9685 epochs=176 time=  10.7s
+k=5 N= 200000 seed=1 holdout=0.5007 epochs= 66 time=   3.0s
+k=5 N= 200000 seed=2 holdout=0.9681 epochs= 99 time=   4.9s
+k=5 N= 200000 seed=3 holdout=0.9692 epochs=185 time=  10.6s
+k=5 N= 200000 seed=4 holdout=0.9684 epochs=130 time=   8.3s
+k=5 N= 300000 seed=0 holdout=0.9692 epochs=178 time=  17.3s
+k=5 N= 300000 seed=1 holdout=0.9676 epochs=108 time=   9.7s
+k=5 N= 300000 seed=2 holdout=0.9680 epochs=107 time=  10.8s
+k=5 N= 300000 seed=3 holdout=0.9661 epochs= 82 time=   7.9s
+k=5 N= 300000 seed=4 holdout=0.9690 epochs=121 time=  12.3s
+k=5 N= 980000 seed=0 holdout=0.9681 epochs=137 time=  39.3s
+k=5 N= 980000 seed=1 holdout=0.9679 epochs=142 time=  41.8s
+k=5 N= 980000 seed=2 holdout=0.9683 epochs=195 time=  59.6s
+k=5 N= 980000 seed=3 holdout=0.9692 epochs=106 time=  30.7s
+k=5 N= 980000 seed=4 holdout=0.9689 epochs= 96 time=  30.8s
+{'k': 2, 'N_90': 1000, 'success_rate': np.float64(1.0), 'mean_time_s': np.float64(1.36882996), 'mean_acc': np.float64(0.9377400040626526)}
+{'k': 3, 'N_90': 5000, 'success_rate': np.float64(1.0), 'mean_time_s': np.float64(2.545923300000004), 'mean_acc': np.float64(0.9650799870491028)}
+{'k': 4, 'N_90': 20000, 'success_rate': np.float64(1.0), 'mean_time_s': np.float64(2.361817140000005), 'mean_acc': np.float64(0.9715800046920776)}
+{'k': 5, 'N_90': 150000, 'success_rate': np.float64(0.6), 'mean_time_s': np.float64(6.9882182199999985), 'mean_acc': np.float64(0.7805799961090087)}
+[final] k=2 restart=0 val=0.9865 (2.2s)
+[final] k=2 restart=1 val=0.9871 (4.5s)
+[final] k=2 restart=2 val=0.9870 (6.9s)
+[final] k=2 restart=3 val=0.9872 (4.5s)
+[final] k=2 restart=4 val=0.9869 (4.2s)
+[final] k=2 holdout=0.9866 -> predictions/pred_xor_k2.txt
+[final] k=3 restart=0 val=0.9809 (7.8s)
+[final] k=3 restart=1 val=0.9814 (7.2s)
+[final] k=3 restart=2 val=0.9811 (5.7s)
+[final] k=3 restart=3 val=0.9808 (5.3s)
+[final] k=3 restart=4 val=0.9811 (4.7s)
+[final] k=3 holdout=0.9776 -> predictions/pred_xor_k3.txt
+[final] k=4 restart=0 val=0.9778 (24.9s)
+[final] k=4 restart=1 val=0.9777 (15.4s)
+[final] k=4 restart=2 val=0.9776 (15.0s)
+[final] k=4 restart=3 val=0.9777 (19.9s)
+[final] k=4 restart=4 val=0.9776 (18.6s)
+[final] k=4 holdout=0.9748 -> predictions/pred_xor_k4.txt
+[final] k=5 restart=0 val=0.9709 (33.6s)
+[final] k=5 restart=1 val=0.9714 (36.8s)
+[final] k=5 restart=2 val=0.9710 (36.9s)
+[final] k=5 restart=3 val=0.9713 (53.0s)
+[final] k=5 restart=4 val=0.9714 (59.3s)
+[final] k=5 holdout=0.9686 -> predictions/pred_xor_k5.txt
+{'k': 2, 'N_train': 80000, 'val_acc': 0.9872000217437744, 'holdout_acc': 0.9865999817848206, 'total_train_s': 22.350488799999994, 'test_frac_ones': 0.4942}
+{'k': 3, 'N_train': 180000, 'val_acc': 0.9814000129699707, 'holdout_acc': 0.9775999784469604, 'total_train_s': 30.694047899999987, 'test_frac_ones': 0.4969}
+{'k': 4, 'N_train': 480000, 'val_acc': 0.9778000116348267, 'holdout_acc': 0.9747999906539917, 'total_train_s': 93.77655260000006, 'test_frac_ones': 0.4924}
+{'k': 5, 'N_train': 980000, 'val_acc': 0.9714000225067139, 'holdout_acc': 0.9685999751091003, 'total_train_s': 219.5457708, 'test_frac_ones': 0.5068}

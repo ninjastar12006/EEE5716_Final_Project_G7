@@ -1,0 +1,13 @@
+item,value
+repeated_k4_ceiling,0.9521766666666669
+repeated_k4_frac_unstable,0.21166
+observed_holdout_k2,0.9865999817848206
+observed_holdout_k3,0.9775999784469604
+observed_holdout_k4,0.9747999906539917
+observed_holdout_k5,0.9685999751091003
+demo_k,4
+demo_noisiness,0.03
+demo_N,200000
+demo_acc_vs_noisy,0.9555000066757202
+demo_acc_vs_stable,0.9916999936103821
+demo_ceiling_noisy,0.9562000036239624

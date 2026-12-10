@@ -1,18 +1,45 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{graphicx}
-\usepackage{float}
-\IEEEoverridecommandlockouts
-% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{textcomp}
 \usepackage{xcolor}
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\usepackage{booktabs}
+\graphicspath{{images/}}
+
+% Marks text the team still has to fill in. Remove before submitting.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
 \begin{document}
 
+% ---------------------------------------------------------------------------
+% Top sheet (required): group members' names and UF IDs
+% ---------------------------------------------------------------------------
+\onecolumn
+\thispagestyle{empty}
+\begin{center}
+\vspace*{5cm}
+{\Huge Machine Learning Attack on Arbiter-Based PUFs\par}
+\vspace{1cm}
+{\Large EEE4714: Introduction to Hardware Security and Trust\par}
+{\Large Fall 2026 --- Final Project 2\par}
+\vspace{1cm}
+{\Large \textbf{Group 7}\par}
+\vspace{1cm}
+\begin{tabular}{ll}
+\toprule
+\textbf{Name} & \textbf{UF ID} \\
+\midrule
+Samuel Fong      & \todo{UF ID} \\
+Adrian Cortlandt & 45002901 \\
+Kyle Jeter       & \todo{UF ID} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\twocolumn
+
+% ---------------------------------------------------------------------------
 \title{Machine Learning Attack on Arbiter-Based PUFs}
 
 \author{
@@ -38,129 +65,459 @@ jeterk@ufl.edu}
 \maketitle
 
 \begin{abstract}
-In this paper, it is shown how various types of PUFs can be attacked to create software clones through machine learning techniques like Logistic Regression and Support Vector Machines. The CRP behaviour of specifically Arbiter PUFs can be predicted at a very high degree of accuracy, which nullifies it's purpose and allows for impersonation/cloning. As such, software cloning of PUFs is a serious security issue, and this paper aims to showcase the reproducibility of these attacks. 
+Physical unclonable functions (PUFs) are meant to give every chip a response
+that cannot be predicted or copied. We show that delay-based arbiter PUFs and
+their XOR compositions can be cloned in software from observed
+challenge-response pairs (CRPs). For a 64-stage arbiter PUF, logistic
+regression (LR) on parity features reaches 95\% accuracy with about 640 CRPs
+and 99.5\% with 10{,}000 CRPs, outperforming a kernel support vector machine
+(SVM). For noisy 64-bit $k$-XOR arbiter PUFs with $k=2$ to $5$, an LR model
+with a product-of-$\tanh$ output reaches 90\% accuracy with $10^3$, $5\cdot10^3$,
+$2\cdot10^4$ and $1.5$--$3\cdot10^5$ CRPs respectively, in seconds on a laptop
+CPU. The CRP requirement grows roughly exponentially with $k$, but the final
+accuracy (96.9--98.7\%) is limited only by measurement noise, which we
+quantify from repeated measurements and simulation.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Arbiter PUF, Software Cloning, Machine Learning, CRP
+Arbiter PUF, XOR arbiter PUF, modeling attack, logistic regression, SVM, CRP
 \end{IEEEkeywords}
 
+% ===========================================================================
 \section{Introduction}
-Introduction to paper, motivation, and problem 
+% ===========================================================================
+A PUF maps a challenge to a response through uncontrollable manufacturing
+variation, so that two chips with the same layout respond differently. Strong
+PUFs such as the arbiter PUF have an exponentially large challenge space and
+are used for lightweight device authentication: a verifier stores CRPs at
+enrollment and later checks that the device reproduces them.
 
+The security of this protocol rests on the assumption that responses to new
+challenges cannot be predicted. If an attacker who eavesdrops on authentication
+traffic can learn a model of the PUF from observed CRPs, the model becomes a
+software clone that impersonates the chip. Arbiter PUFs are particularly
+exposed because their response is, after a known transform, a linear threshold
+function of the challenge \cite{b2}. XOR arbiter PUFs \cite{b5} combine
+several chains to make the function non-linear, and real responses are noisy,
+which further limits what any model can achieve.
+
+\textbf{Problem statement.} Given (A) 12{,}000 CRPs of a 64-stage arbiter PUF
+and (B) noisy training CRPs of 64-stage $k$-XOR arbiter PUFs with $k=2,\dots,5$,
+we (i) build attack models that predict responses to unseen challenges,
+(ii) measure how accuracy depends on the number of training CRPs, (iii) find the
+CRPs needed to reach 80\%/95\% (A) and 90\% (B) accuracy and how this scales
+with $k$, (iv) predict the hidden test challenges of each XOR PUF, and
+(v) quantify the accuracy that measurement noise leaves reachable.
+
+% ===========================================================================
 \section{Prior Techniques}
-Maybe Discuss what was done in the given reference material and how that relates here?
+% ===========================================================================
+Lim \cite{b3} introduced the additive delay model of the arbiter PUF and
+showed that an SVM can learn it. R\"uhrmair \emph{et al.} \cite{b2} used the
+parity feature transform to make the arbiter PUF linearly separable and broke
+arbiter, XOR arbiter, lightweight and feed-forward PUFs with LR (trained with
+RProp) and evolution strategies; for XOR PUFs they modeled the output as a
+product of the chains' delay differences. The follow-up \cite{b1} confirmed the
+attacks on silicon (FPGA and ASIC) data, where noise matters. Tobisch and
+Becker \cite{b4} studied how the LR attack scales with $k$ and $n$ and, with
+a memory-optimised parallel implementation, attacked 64-bit XOR PUFs of up to
+$k=8$ (150 million CRPs, about 4 days on 16 cores, as reported in \cite{b6}).
+Becker \cite{b5} showed that reliability information (repeated measurements)
+allows a divide-and-conquer attack on each chain separately. Aseeri
+\emph{et al.} \cite{b6} and Wisiol \emph{et al.} \cite{b9} showed that
+multilayer perceptrons also break XOR arbiter PUFs efficiently, and the
+interpose PUF \cite{b7} was proposed against these attacks and later split
+\cite{b8}. We follow \cite{b2}, \cite{b3} for the single arbiter PUF and the
+product-model LR of \cite{b2}, \cite{b9} for the XOR PUFs.
 
+% ===========================================================================
 \section{Methods}
-\begin{itemize}
-\item Implementation of PUF modeling attacks
-\item Reason behind choices, brief description, and pros/cons
-\item Working flow-chart/algorithm, feature transform
-\item Used boundary conditions, parameters, etc. as necessary
-\end{itemize}
+% ===========================================================================
+\subsection{Delay model and parity feature transform}
+An $n$-stage arbiter PUF races two signals through $n$ switch stages; bit
+$c_i$ of the challenge decides whether stage $i$ passes the signals straight
+or crossed. Summing the stage delays gives the additive delay model \cite{b3}
+\begin{equation}
+\Delta(\mathbf{c}) = \mathbf{w}^{\top}\boldsymbol{\Phi}(\mathbf{c}),\qquad
+\Phi_i(\mathbf{c}) = \prod_{j=i}^{n-1}(1-2c_j),\quad \Phi_n = 1,
+\end{equation}
+with $\mathbf{w}\in\mathbb{R}^{n+1}$ and response $r=1$ iff $\Delta<0$. The
+raw challenge bits enter the delay non-linearly, but in the $n+1=65$ parity
+features $\boldsymbol\Phi$ the response is a linear threshold function, so any
+linear classifier can learn it. We assume bit $c_0$ (column 1 of
+\texttt{CRPSets.csv}) drives the first stage, i.e.\ the stage farthest from
+the arbiter, so $\Phi_i$ is the product from stage $i$ to the last stage. With
+the wrong order (challenge reversed) the features are products over the wrong
+stages and the problem is no longer linear (Section~\ref{sec:resA}).
 
+For a $k$-XOR arbiter PUF the response is the XOR of $k$ chains driven by the
+same challenge, i.e.\ $r=1$ iff $\prod_{j=1}^{k}\Delta_j(\mathbf{c})<0$ with
+$\Delta_j=\mathbf{w}_j^{\top}\boldsymbol\Phi$ \cite{b2}.
+
+\subsection{Part A: SVM and logistic regression}
+Both models use the parity features (scikit-learn 1.6.1):
+\begin{itemize}
+\item \textbf{SVM} \cite{b1}, \cite{b3}: RBF kernel, $C=1$,
+$\gamma=\texttt{scale}$. \emph{Pros:} max-margin, robust to a few label
+errors. \emph{Cons:} training scales super-linearly with the number of CRPs,
+and the kernel ignores that the true boundary is linear in $\boldsymbol\Phi$.
+\item \textbf{LR} \cite{b2}: L2-regularised, $C=1$, L-BFGS solver.
+\emph{Pros:} exactly matches the linear delay model, fast, gives
+probabilities. \emph{Cons:} only a linear boundary, so it needs the correct
+feature transform.
+\end{itemize}
+For each of five seeds (42, 378, 242, 9029, 5) the 12{,}000 CRPs are split
+(stratified) into 11{,}000 training and 1{,}000 test CRPs. Models are trained
+on the first $N\in\{100, 500, 1\text{k}, 2\text{k}, 6\text{k}, 10\text{k},
+11\text{k}\}$ training CRPs and scored on the test CRPs. The CRPs needed for
+80\% and 95\% are read from a monotone (PCHIP) interpolation of each learning
+curve. The same pipeline is run on raw bits and on the reversed stage order.
+
+\subsection{Part B: LR with a product-of-tanh model}
+A linear model cannot represent the XOR, so we model all $k$ chains jointly
+\cite{b2}, \cite{b9}. The weights $W\in\mathbb{R}^{k\times65}$ define
+\begin{equation}
+z(\mathbf{c}) = \prod_{j=1}^{k}\tanh\!\big(\mathbf{w}_j^{\top}\boldsymbol\Phi(\mathbf{c})\big),
+\qquad P(r=1\mid\mathbf{c}) = \tfrac{1}{2}\big(1-z(\mathbf{c})\big),
+\end{equation}
+trained by minimising the binary cross-entropy to the noisy responses. The
+$\tanh$ keeps the product bounded for any $k$ (unlike the raw product of
+\cite{b2}) while preserving its sign. The hard prediction is
+$\hat r=1$ iff $\prod_j \mathrm{sign}(\mathbf{w}_j^{\top}\boldsymbol\Phi)<0$.
+\emph{Pros:} 65$k$ parameters only, uses the known PUF structure, scales to
+$10^6$ CRPs on a CPU. \emph{Cons:} the loss is non-convex; a run can stay at
+50\% accuracy, so random restarts are needed, and the needed CRPs grow
+quickly with $k$.
+
+\textbf{Algorithm (Part B attack).}
+\begin{enumerate}
+\item Load the training file; compute $\boldsymbol\Phi$ for all challenges.
+\item Hold out the last 20{,}000 CRPs: 10{,}000 \emph{validation} CRPs for
+early stopping and restart selection, 10{,}000 \emph{holdout} CRPs for the
+reported accuracy. Training subsets are taken from the start of the file.
+\item Initialise $W\sim\mathcal{N}(0,0.1^2)$ (PyTorch generator seeded).
+\item Each epoch: shuffle, take mini-batches of $\mathrm{clip}(N/16, 256,
+16384)$ CRPs, one Adam step (learning rate 0.02) per batch.
+\item After each epoch compute validation accuracy; keep the best $W$; stop
+after 60 epochs without improvement or 500 epochs.
+\item Report holdout accuracy of the best $W$.
+\end{enumerate}
+\emph{Learning curves:} for every $k$ and a grid of $N$ (Table~\ref{tab:B}),
+one run per seed 0--4. The CRPs needed for 90\% is the smallest $N$ in the
+grid whose \emph{median} holdout accuracy over the five seeds is $\geq$90\%;
+we also report how many seeds succeeded. \emph{Final models:} trained on all
+non-held-out CRPs (80k, 180k, 480k, 980k for $k=2..5$) with five restarts
+(seeds 1000--1004); the restart with the best validation accuracy predicts
+the 10{,}000 hidden test challenges (\texttt{pred\_xor\_k$k$.txt}). Only the
+training files are used for training and model selection.
+
+The patience of 60 epochs is a deliberate choice: XOR-PUF training typically
+sits on a 50\% plateau before it suddenly converges. With a patience of 15,
+runs at $k=5$, $N=100$k stopped on the plateau; with 60 the same seed reached
+96.8\%.
+
+\subsection{Noise analysis}
+A perfect model outputs the stable response $r^*$; scored against one noisy
+measurement $r$ it reaches $1-P(r\neq r^*)$. If each chain flips
+independently with probability $p$, the XOR flips when an odd number of
+chains flip:
+\begin{equation}
+P(r\neq r^*) = \tfrac{1}{2}\big(1-(1-2p)^k\big),
+\end{equation}
+so the ceiling drops with $k$. We estimate it (i) from
+\texttt{xor\_k4\_repeated.npz} (15 measurements per challenge; ceiling
+$=\mathrm{mean}\,\max(m,15-m)/15$ for $m$ ones), used for noise statistics only;
+(ii) by simulating $k$-XOR PUFs with the provided \texttt{puf\_sim.py} at
+several noise levels (3 instances, $2\cdot10^5$ challenges each); and
+(iii) by training our attack on a simulated noisy 4-XOR PUF and scoring it
+against both noisy and stable responses.
+
+\subsection{Setup}
+Python 3.9.13, NumPy 2.0.2, scikit-learn 1.6.1, PyTorch 2.8 (CPU only),
+on an Intel Core Ultra 7 255H laptop (16 threads, 15\,GB RAM). All seeds are
+fixed in the scripts (\texttt{part\_a.py}, \texttt{part\_b.py},
+\texttt{part\_b\_noise.py}); reported times are wall-clock training times.
+
+% ===========================================================================
 \section{Results}
+% ===========================================================================
+\subsection{Part A: arbiter PUF}\label{sec:resA}
+Without the parity transform both models stay near chance
+(Table~\ref{tab1}): the response is not a linear function of the raw bits.
+With the transform (Table~\ref{tab2}), LR reaches 98.2\% with 2{,}000 CRPs and
+99.5\% with 10{,}000, while the RBF-SVM saturates around 96--97\%: the
+general-purpose kernel spends capacity on non-linear structure that does not
+exist, while LR matches the model exactly. Table~\ref{tab:A80} gives the
+smallest training sets for 80\% and 95\% accuracy; Fig.~\ref{fig1} shows the
+learning curves.
+
 \begin{table}[htbp]
-\caption{Model Accuracy Before Parity Transformation}
+\caption{Part A accuracy on raw challenge bits (seed 42)}
 \begin{center}
-\begin{tabular}{|c|c|}
+\begin{tabular}{|c|c|c|c|}
 \hline
-\textbf{}&\multicolumn{1}{|c|}{\textbf{Accuracy}} \\
-\cline{1-2} 
-\textbf{Random Seed} & \textbf{\textit{42}} \\
+\textbf{Model} & \textbf{2K} & \textbf{6K} & \textbf{10K} \\
 \hline
-SVM 2K& 0.543  \\
-SVM 6k& 0.569 \\
-SVM 10k& 0.585  \\
-LR 2K& 0.528 \\
-LR 6K& 0.552 \\
-LR 10K& 0.567  \\
+SVM & 0.543 & 0.569 & 0.585 \\
+LR  & 0.528 & 0.552 & 0.567 \\
 \hline
 \end{tabular}
 \label{tab1}
 \end{center}
 \end{table}
 
-\begin{table}[H]
-\caption{Model Accuracy After Parity Transformation}
+\begin{table}[htbp]
+\caption{Part A accuracy with the parity transform}
 \begin{center}
-\begin{tabular}{|c|c|c|c|c|c|}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
-\textbf{}&\multicolumn{5}{|c|}{\textbf{Accuracy}} \\
-\cline{2-6} 
-\textbf{Rand Seed} & \textbf{\textit{42}}& \textbf{\textit{378}}& \textbf{\textit{242}}& \textbf{\textit{9029}}& \textbf{\textit{5}} \\
+ & \multicolumn{5}{|c|}{\textbf{Random seed}} & \\
+\cline{2-6}
+\textbf{Model} & \textbf{42} & \textbf{378} & \textbf{242} & \textbf{9029} & \textbf{5} & \textbf{Mean}\\
 \hline
-SVM 2K& 0.950& 0.947& 0.954& 0.937& 0.939  \\
-SVM 6k& 0.963& 0.964& 0.963& 0.956& 0.961  \\
-SVM 10k& 0.967& 0.966& 0.966& 0.958& 0.971  \\
-LR 2K& 0.979& 0.985& 0.987& 0.979& 0.982  \\
-LR 6K& 0.990& 0.996& 0.996& 0.997& 0.989  \\
-LR 10K& 0.993& 0.996& 0.996& 0.997& 0.991  \\
+SVM 2K  & 0.950 & 0.947 & 0.954 & 0.937 & 0.939 & 0.945 \\
+SVM 6K  & 0.963 & 0.964 & 0.963 & 0.956 & 0.961 & 0.961 \\
+SVM 10K & 0.967 & 0.966 & 0.966 & 0.958 & 0.971 & 0.966 \\
+LR 2K   & 0.979 & 0.985 & 0.987 & 0.979 & 0.982 & 0.982 \\
+LR 6K   & 0.990 & 0.996 & 0.996 & 0.997 & 0.989 & 0.994 \\
+LR 10K  & 0.993 & 0.996 & 0.996 & 0.997 & 0.991 & 0.995 \\
 \hline
 \end{tabular}
 \label{tab2}
 \end{center}
 \end{table}
 
-\begin{figure}[H]
-\centerline{\includegraphics[width=0.5\textwidth]{Figure_378_Transformed.png}}
-\caption{Learning Curve of SVM \& RL Model (seed = 378)}
+\begin{table}[htbp]
+\caption{Part A: training CRPs needed for 80\% and 95\% (5 seeds)}
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Target} & \textbf{SVM} & \textbf{LR} \\
+\hline
+80\% & 179--303 (mean 241) & $\leq$100--172$^{*}$ \\
+95\% & 1{,}572--3{,}868 (mean 2{,}647) & 512--726 (mean 643) \\
+\hline
+\multicolumn{3}{l}{\footnotesize $^{*}$For 2 of 5 seeds LR is already above 80\% at 100 CRPs.}
+\end{tabular}
+\label{tab:A80}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartA_378_Transformed.png}}
+\caption{Part A learning curves of SVM and LR (seed 378).}
 \label{fig1}
 \end{figure}
 
-\begin{figure}[H]
-\centerline{\includegraphics[width=0.5\textwidth]{PartA_378_Misassumption.png}}
-\caption{Learning Curve with Wrong State Order (seed = 378)}
+\textbf{Stage order.} Reversing the challenge before the transform
+(Fig.~\ref{fig2}, Table~\ref{tab3}) drops LR to 55\%, i.e.\ almost chance,
+because the wrong features are not linearly separable. The RBF-SVM still
+reaches 85\% with 10{,}000 CRPs, since its non-linear kernel can partly
+recover the correct parities, but it needs far more data. The correct order is
+therefore essential, and it is the one in \texttt{puf\_sim.py}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartA_378_Misassumption.png}}
+\caption{Part A learning curves with the wrong (reversed) stage order (seed 378).}
 \label{fig2}
 \end{figure}
 
-\begin{table}[H]
-\caption{Model Accuracy with Wrong State Order}
+\begin{table}[htbp]
+\caption{Part A accuracy with the wrong stage order (seed 378)}
 \begin{center}
-\begin{tabular}{|c|c|}
+\begin{tabular}{|c|c|c|c|}
 \hline
-\textbf{}&\multicolumn{1}{|c|}{\textbf{Accuracy}} \\
-\cline{1-2} 
-\textbf{Random Seed} & \textbf{\textit{378}} \\
+\textbf{Model} & \textbf{2K} & \textbf{6K} & \textbf{10K} \\
 \hline
-SVM 2K& 0.661  \\
-SVM 6k& 0.801 \\
-SVM 10k& 0.845  \\
-LR 2K& 0.510 \\
-LR 6K& 0.540 \\
-LR 10K& 0.553  \\
+SVM & 0.661 & 0.801 & 0.845 \\
+LR  & 0.510 & 0.540 & 0.553 \\
 \hline
 \end{tabular}
 \label{tab3}
 \end{center}
 \end{table}
 
-\begin{itemize}
-\item Impact of the training set size on accuracy for 2000, 6000, and 10000 CRPs; the smallest training set for 80\% and 95\% accuracy
-\item CRPs needed and training time against k; effect of noise
-\item Compare different attack models and the chosen advanced attack
-\item Compare modeling results with those from [1], [2], and [6]
-\end{itemize}
+\subsection{Part B: XOR arbiter PUFs}
+Fig.~\ref{fig:Bcurve} shows holdout accuracy against training CRPs. Each run
+either stays at about 50\% or converges to the noise ceiling, which produces
+the sharp steps and, near the threshold, the large spread over seeds.
+Table~\ref{tab:B} summarises the CRPs needed and the time.
 
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartB_LearningCurves.png}}
+\caption{Part B: holdout accuracy (noisy labels) vs.\ training CRPs, mean
+$\pm$ std over 5 seeds.}
+\label{fig:Bcurve}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Part B: CRPs for 90\% holdout accuracy, training time, final models}
+\begin{center}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$\mathbf{k}$ & \textbf{CRPs 90\%} & \textbf{Seeds} & \textbf{Time} &
+\textbf{Final $N$} & \textbf{Holdout} \\
+ & (median) & $\geq$90\% & at $N_{90}$ & (5 restarts) & \textbf{acc.} \\
+\hline
+2 & 1{,}000   & 5/5 & 1.4\,s & 80k (22\,s)   & 98.7\% \\
+3 & 5{,}000   & 5/5 & 2.5\,s & 180k (31\,s)  & 97.8\% \\
+4 & 20{,}000  & 5/5 & 2.4\,s & 480k (94\,s)  & 97.5\% \\
+5 & 150{,}000 & 3/5 & 7.0\,s & 980k (220\,s) & 96.9\% \\
+\hline
+\multicolumn{6}{l}{\footnotesize $k=5$: all 5 seeds succeed from 300k CRPs (mean 96.8\%, 11.6\,s).}
+\end{tabular}
+\label{tab:B}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartB_Scaling.png}}
+\caption{Part B: CRPs needed for 90\% and mean training time at that size vs.\ $k$.}
+\label{fig:Bscale}
+\end{figure}
+
+\textbf{Scaling with $k$.} The CRPs needed grow by about $5\times$ from
+$k=2$ to 3, $4\times$ from 3 to 4 and $7.5\times$ from 4 to 5
+(Fig.~\ref{fig:Bscale}), i.e.\ roughly exponentially in $k$, in line with
+\cite{b2}, \cite{b4}. The reason is that the loss landscape of the product
+model becomes flatter with every extra chain: the gradient for one chain is
+scaled by the outputs of all others, so more data is needed before the
+optimiser escapes the 50\% plateau. Training time at the threshold grows more
+slowly (1.4\,s to 7\,s) because each epoch costs $O(Nk)$; with restarts and
+our largest sets the cost is still only minutes. Adding chains therefore
+raises the attacker's cost, but at $k\leq5$ not to a level that protects the
+PUF. The price is paid by the defender: every extra chain also amplifies the
+noise (below).
+
+\textbf{Effect of noise.} The final accuracies stop at 98.7, 97.8, 97.5 and
+96.9\% even with $10^5$--$10^6$ CRPs. Simulated $k$-XOR PUFs with
+\texttt{puf\_sim} noisiness 0.02 have perfect-model ceilings of 98.7, 98.1,
+97.4 and 96.9\% (Fig.~\ref{fig:noise}), matching our plateaus, so the
+remaining error is label noise rather than model error. The ceiling falls with
+$k$ as predicted by (3). In the repeated-measurement file, 21.2\% of the
+challenges are unstable across 15 measurements and the best possible accuracy
+on a single measurement is 95.2\%: a perfect model of that (noisier) 4-XOR PUF
+cannot exceed 95.2\% when scored on one measurement. Finally, our attack
+trained on a simulated 4-XOR PUF with noisiness 0.03 scores 95.6\% against
+noisy labels (ceiling 95.6\%) but 99.2\% against the stable responses. The
+model averages out the noise, so we expect our test predictions, which are
+scored against stable majority-of-101 responses, to score above the holdout
+accuracies in Table~\ref{tab:B}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartB_Noise.png}}
+\caption{Accuracy of a perfect model on one noisy measurement (simulation) vs.\
+noise level; dotted lines: our holdout accuracies; dashed: ceiling from the
+repeated-measurement set.}
+\label{fig:noise}
+\end{figure}
+
+\subsection{Comparison with the literature}
+\textbf{Arbiter PUF.} R\"uhrmair \emph{et al.} \cite{b2} report (their
+Table~1) that LR on a 64-bit arbiter PUF reaches 95\% with 640 CRPs, 99\%
+with 2{,}555 and 99.9\% with 18{,}050 CRPs, and that LR beat SVM and
+evolution strategies. Our LR needs 512--726 CRPs (mean 643) for 95\%, almost
+exactly their figure, and reaches 99.5\% with 10{,}000 CRPs; our SVM is
+likewise clearly worse than LR. Their empirical rule
+$N_{\mathrm{CRP}}\approx0.5\,(n+1)/\epsilon$ predicts $\approx650$ CRPs for
+$\epsilon=5\%$ and $n=64$, consistent with our curve.
+
+\textbf{XOR arbiter PUFs.} Table~\ref{tab:lit} compares our 64-bit results
+with LR+RProp \cite{b2} and the MLP attack of \cite{b6}, which also
+re-reports the parallel LR of Tobisch and Becker \cite{b4}. All of these
+used \emph{noise-free} simulated CRPs and targeted 98--99\% accuracy, whereas
+our labels are noisy, so our ceiling is 97--98\% and we use 90\% as the
+threshold. With this caveat, our CRP counts for $k=4,5$ are of the same order
+as \cite{b2}, \cite{b4} and well below the 0.4--0.8M CRPs of the MLP in
+\cite{b6}, because our model has only $65k$ parameters that match the PUF
+structure. \cite{b2} also found that noise in the training set (their
+Tables~3--4: 2--10\% flipped labels) costs about 3--4$\times$ more CRPs and
+that the models are then still accurate on error-free test data, which is
+exactly what our train-on-noisy/score-on-stable experiment shows. Their
+scaling law, $N_{\mathrm{CRP}}\sim(n+1)k/\epsilon$ with an expected number of
+restarts $N_{\mathrm{trial}}=O\big((n+1)^k/(N_{\mathrm{CRP}}\,k!)\big)$,
+explains why our success rate at fixed $N$ falls sharply with $k$
+(Fig.~\ref{fig:Bcurve}). The large difference in training time is mostly
+hardware and optimiser: \cite{b2} timed one core of a 2008 Intel Q9300 with
+full-batch RProp, \cite{b6} one core of a 2.2\,GHz i7, while we use
+mini-batch Adam on 16 threads.
+
+\begin{table}[htbp]
+\caption{64-bit $k$-XOR PUF attacks compared with the literature}
+\begin{center}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{|c|l|c|c|c|}
+\hline
+$\mathbf{k}$ & \textbf{Method} & \textbf{CRPs} & \textbf{Accuracy} & \textbf{Time} \\
+\hline
+4 & LR+RProp \cite{b2}          & 12k  & 99\%   & 3:42 min \\
+  & LR, 16 cores \cite{b4},\cite{b6}$^{a}$ & 42k  & 98\%   & 32 s \\
+  & MLP \cite{b6}               & 400k & 98.4\% avg & 19.2 s \\
+  & \textbf{Ours} (5/5 seeds)   & 20k  & 97.2\%$^{b}$ & 2.4 s \\
+\hline
+5 & LR+RProp \cite{b2}          & 80k  & 99\%   & 2:08 h \\
+  & LR, 16 cores \cite{b4},\cite{b6}$^{a}$ & 260k & 98\%   & 2.13 min \\
+  & MLP \cite{b6}               & 800k & 98.6\% avg & 58 s \\
+  & \textbf{Ours} (5/5 seeds)   & 300k & 96.8\%$^{b}$ & 11.6 s \\
+\hline
+6 & LR+RProp \cite{b2}          & 200k & 99\%   & 31:01 h \\
+\hline
+\multicolumn{5}{l}{\footnotesize $^{a}$As reported in \cite{b6} (time
+$\times16$ for sequential).}\\
+\multicolumn{5}{l}{\footnotesize $^{b}$On noisy labels; ceiling 97.4\%
+($k$=4), 96.9\% ($k$=5).}
+\end{tabular}
+\label{tab:lit}
+\end{center}
+\end{table}
+
+% ===========================================================================
 \section{Conclusion}
-Put Conclusion here and any personal comments
+% ===========================================================================
+Both attacks worked. A 64-stage arbiter PUF is cloned to 95\% accuracy from
+about 640 CRPs and to 99.5\% from 10{,}000 CRPs with LR on parity features,
+and the correct stage order in the feature transform is essential. XOR arbiter
+PUFs with up to five chains, trained on noisy CRPs, are cloned to the noise
+ceiling (96.9--98.7\%) within minutes on a laptop. XORing chains increases the
+needed CRPs roughly exponentially, but at $k\leq5$ an eavesdropper needs at
+most a few hundred thousand CRPs, so these designs should not be used without
+protecting the CRP interface. The main challenges were the non-convex
+training of the XOR model (solved by restarts and a long early-stopping
+patience) and separating model error from measurement noise (solved by the
+noise-ceiling analysis).
+
+\textbf{Personal comments.}
+\todo{Samuel Fong: personal comments.}
+\emph{Adrian Cortlandt:} I worked on Part B, the attack on the XOR arbiter
+PUFs. What surprised me most was how easy it actually is to clone a PUF,
+even though the whole idea of a PUF is that it cannot be cloned. A few
+thousand to a few hundred thousand overheard CRPs and a few seconds of
+training on a laptop were enough to predict the responses almost as well as
+the noise allows. The hardest part was figuring out how to evaluate all the
+data we gathered and building the scripts to test it fairly: splitting off
+validation data, repeating runs over several seeds, and separating model
+errors from measurement noise. AI tools helped me a lot with writing those
+scripts. Next, I would like to try other attack and testing methods, such as
+a neural network or a reliability-based attack that uses repeated
+measurements, and other ways of gathering data, to see whether they need
+fewer CRPs.
+\todo{Kyle Jeter: personal comments.}
+
+\textbf{Use of AI tools.}
+\todo{The course requires stating which AI tools were used and for what.}
 
 \begin{thebibliography}{00}
-\bibitem{b1} Rührmair, Ulrich, et al. “PUF modeling attacks on simulated and silicon data.” IEEE Transactions on Information Forensics and Security 8.11 (2013): 1876-1891.
-\bibitem{b2}  Rührmair, Ulrich, et al. “Modeling attacks on physical unclonable functions.” Proceedings of the 17th ACM
-Conference on Computer and Communications Security. ACM, 2010.
-\bibitem{b3} Lim, Daihyun. Extracting secret keys from integrated circuits. Diss. Massachusetts Institute of Technology, 2004.
-\bibitem{b4} Tobisch, Johannes, and Georg T. Becker. “On the scaling of machine learning attacks on PUFs with application
-to noise bifurcation.” RFIDSec, 2015.
-\bibitem{b5} Becker, Georg T. “The gap between promise and reality: on the insecurity of XOR arbiter PUFs.” CHES, 2015.
-\bibitem{b6} Aseeri, Mohammed, Yu Zhuang, and Mohammed Alkatheiri. “A machine learning-based security vulnerability
-study on XOR PUFs for resource-constraint Internet of Things.” IEEE International Congress on Internet of
-Things (ICIOT), 2018.
-\bibitem{b7} Nguyen, Phuong Ha, et al. “The interpose PUF: Secure PUF design against state-of-the-art machine learning
-attacks.” IACR Transactions on Cryptographic Hardware and Embedded Systems (TCHES), 2019.
-\bibitem{b8} Wisiol, Nils, et al. “Splitting the interpose PUF: A novel modeling attack strategy.” IACR TCHES, 2020.
-\bibitem{b9} Wisiol, Nils, et al. “Neural network modeling attacks on arbiter-PUF-based designs.” IEEE Transactions on
-Information Forensics and Security 17 (2022).
+\bibitem{b1} U. R\"uhrmair \emph{et al.}, ``PUF modeling attacks on simulated and silicon data,'' \emph{IEEE Trans. Inf. Forensics Security}, vol. 8, no. 11, pp. 1876--1891, 2013.
+\bibitem{b2} U. R\"uhrmair \emph{et al.}, ``Modeling attacks on physical unclonable functions,'' in \emph{Proc. 17th ACM Conf. Computer and Communications Security (CCS)}, 2010, pp. 237--249.
+\bibitem{b3} D. Lim, ``Extracting secret keys from integrated circuits,'' M.S. thesis, Massachusetts Institute of Technology, 2004.
+\bibitem{b4} J. Tobisch and G. T. Becker, ``On the scaling of machine learning attacks on PUFs with application to noise bifurcation,'' in \emph{Proc. RFIDSec}, 2015.
+\bibitem{b5} G. T. Becker, ``The gap between promise and reality: On the insecurity of XOR arbiter PUFs,'' in \emph{Proc. CHES}, 2015.
+\bibitem{b6} A. O. Aseeri, Y. Zhuang, and M. S. Alkatheiri, ``A machine learning-based security vulnerability study on XOR PUFs for resource-constraint Internet of Things,'' in \emph{Proc. IEEE Int. Congress on Internet of Things (ICIOT)}, 2018.
+\bibitem{b7} P. H. Nguyen \emph{et al.}, ``The interpose PUF: Secure PUF design against state-of-the-art machine learning attacks,'' \emph{IACR TCHES}, 2019.
+\bibitem{b8} N. Wisiol \emph{et al.}, ``Splitting the interpose PUF: A novel modeling attack strategy,'' \emph{IACR TCHES}, 2020.
+\bibitem{b9} N. Wisiol \emph{et al.}, ``Neural network modeling attacks on arbiter-PUF-based designs,'' \emph{IEEE Trans. Inf. Forensics Security}, vol. 17, 2022.
 \end{thebibliography}
 
 \end{document}
