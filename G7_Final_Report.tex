@@ -119,8 +119,9 @@ arbiter, XOR arbiter, lightweight and feed-forward PUFs with LR (trained with
 RProp) and evolution strategies; for XOR PUFs they modeled the output as a
 product of the chains' delay differences. The follow-up \cite{b1} confirmed the
 attacks on silicon (FPGA and ASIC) data, where noise matters. Tobisch and
-Becker \cite{b4} studied how the LR attack scales with $k$ and $n$ and
-attacked XOR PUFs of up to $k=9$ with large CRP sets and parallel training.
+Becker \cite{b4} studied how the LR attack scales with $k$ and $n$ and, with
+a memory-optimised parallel implementation, attacked 64-bit XOR PUFs of up to
+$k=8$ (150 million CRPs, about 4 days on 16 cores, as reported in \cite{b6}).
 Becker \cite{b5} showed that reliability information (repeated measurements)
 allows a divide-and-conquer attack on each chain separately. Aseeri
 \emph{et al.} \cite{b6} and Wisiol \emph{et al.} \cite{b9} showed that
@@ -414,20 +415,63 @@ repeated-measurement set.}
 \end{figure}
 
 \subsection{Comparison with the literature}
-Our results agree qualitatively with \cite{b1}, \cite{b2}, \cite{b6}.
-As in \cite{b2}, LR on parity features breaks the 64-stage arbiter PUF with a
-few hundred to a few thousand CRPs and outperforms SVM; \todo{insert the
-CRP/accuracy numbers for 64-bit arbiter PUFs from the LR table of \cite{b2}}.
-For XOR PUFs \cite{b2} also observed an exponential growth of the needed CRPs
-with $k$ and attacked up to $k=6$ at 64 bits; \todo{insert CRPs and training
-times per $k$ from the XOR table of \cite{b2}}. Our CRP counts are
-\todo{lower/similar/higher} and our times are much shorter, which we attribute to mini-batch
-Adam on a modern multi-core CPU instead of full-batch RProp on 2010 hardware.
-\cite{b1} reports that noise in silicon CRPs caps the achievable accuracy,
-which is what we observe on the noisy training data. \cite{b6} reaches
-\todo{accuracy and CRPs for 64-bit $k$-XOR from \cite{b6}} with an MLP; our
-structure-aware model needs only 65$k$ parameters and reaches the noise
-ceiling for every $k\leq5$.
+\textbf{Arbiter PUF.} R\"uhrmair \emph{et al.} \cite{b2} report (their
+Table~1) that LR on a 64-bit arbiter PUF reaches 95\% with 640 CRPs, 99\%
+with 2{,}555 and 99.9\% with 18{,}050 CRPs, and that LR beat SVM and
+evolution strategies. Our LR needs 512--726 CRPs (mean 643) for 95\%, almost
+exactly their figure, and reaches 99.5\% with 10{,}000 CRPs; our SVM is
+likewise clearly worse than LR. Their empirical rule
+$N_{\mathrm{CRP}}\approx0.5\,(n+1)/\epsilon$ predicts $\approx650$ CRPs for
+$\epsilon=5\%$ and $n=64$, consistent with our curve.
+
+\textbf{XOR arbiter PUFs.} Table~\ref{tab:lit} compares our 64-bit results
+with LR+RProp \cite{b2} and the MLP attack of \cite{b6}, which also
+re-reports the parallel LR of Tobisch and Becker \cite{b4}. All of these
+used \emph{noise-free} simulated CRPs and targeted 98--99\% accuracy, whereas
+our labels are noisy, so our ceiling is 97--98\% and we use 90\% as the
+threshold. With this caveat, our CRP counts for $k=4,5$ are of the same order
+as \cite{b2}, \cite{b4} and well below the 0.4--0.8M CRPs of the MLP in
+\cite{b6}, because our model has only $65k$ parameters that match the PUF
+structure. \cite{b2} also found that noise in the training set (their
+Tables~3--4: 2--10\% flipped labels) costs about 3--4$\times$ more CRPs and
+that the models are then still accurate on error-free test data, which is
+exactly what our train-on-noisy/score-on-stable experiment shows. Their
+scaling law, $N_{\mathrm{CRP}}\sim(n+1)k/\epsilon$ with an expected number of
+restarts $N_{\mathrm{trial}}=O\big((n+1)^k/(N_{\mathrm{CRP}}\,k!)\big)$,
+explains why our success rate at fixed $N$ falls sharply with $k$
+(Fig.~\ref{fig:Bcurve}). The large difference in training time is mostly
+hardware and optimiser: \cite{b2} timed one core of a 2008 Intel Q9300 with
+full-batch RProp, \cite{b6} one core of a 2.2\,GHz i7, while we use
+mini-batch Adam on 16 threads.
+
+\begin{table}[htbp]
+\caption{64-bit $k$-XOR PUF attacks compared with the literature}
+\begin{center}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{|c|l|c|c|c|}
+\hline
+$\mathbf{k}$ & \textbf{Method} & \textbf{CRPs} & \textbf{Accuracy} & \textbf{Time} \\
+\hline
+4 & LR+RProp \cite{b2}          & 12k  & 99\%   & 3:42 min \\
+  & LR, 16 cores \cite{b4},\cite{b6}$^{a}$ & 42k  & 98\%   & 32 s \\
+  & MLP \cite{b6}               & 400k & 98.4\% avg & 19.2 s \\
+  & \textbf{Ours} (5/5 seeds)   & 20k  & 97.2\%$^{b}$ & 2.4 s \\
+\hline
+5 & LR+RProp \cite{b2}          & 80k  & 99\%   & 2:08 h \\
+  & LR, 16 cores \cite{b4},\cite{b6}$^{a}$ & 260k & 98\%   & 2.13 min \\
+  & MLP \cite{b6}               & 800k & 98.6\% avg & 58 s \\
+  & \textbf{Ours} (5/5 seeds)   & 300k & 96.8\%$^{b}$ & 11.6 s \\
+\hline
+6 & LR+RProp \cite{b2}          & 200k & 99\%   & 31:01 h \\
+\hline
+\multicolumn{5}{l}{\footnotesize $^{a}$As reported in \cite{b6} (time
+$\times16$ for sequential).}\\
+\multicolumn{5}{l}{\footnotesize $^{b}$On noisy labels; ceiling 97.4\%
+($k$=4), 96.9\% ($k$=5).}
+\end{tabular}
+\label{tab:lit}
+\end{center}
+\end{table}
 
 % ===========================================================================
 \section{Conclusion}
@@ -454,11 +498,11 @@ noise-ceiling analysis).
 
 \begin{thebibliography}{00}
 \bibitem{b1} U. R\"uhrmair \emph{et al.}, ``PUF modeling attacks on simulated and silicon data,'' \emph{IEEE Trans. Inf. Forensics Security}, vol. 8, no. 11, pp. 1876--1891, 2013.
-\bibitem{b2} U. R\"uhrmair \emph{et al.}, ``Modeling attacks on physical unclonable functions,'' in \emph{Proc. 17th ACM Conf. Computer and Communications Security (CCS)}, 2010.
-\bibitem{b3} D. Lim, ``Extracting secret keys from integrated circuits,'' Thesis, Massachusetts Institute of Technology, 2004.
+\bibitem{b2} U. R\"uhrmair \emph{et al.}, ``Modeling attacks on physical unclonable functions,'' in \emph{Proc. 17th ACM Conf. Computer and Communications Security (CCS)}, 2010, pp. 237--249.
+\bibitem{b3} D. Lim, ``Extracting secret keys from integrated circuits,'' M.S. thesis, Massachusetts Institute of Technology, 2004.
 \bibitem{b4} J. Tobisch and G. T. Becker, ``On the scaling of machine learning attacks on PUFs with application to noise bifurcation,'' in \emph{Proc. RFIDSec}, 2015.
 \bibitem{b5} G. T. Becker, ``The gap between promise and reality: On the insecurity of XOR arbiter PUFs,'' in \emph{Proc. CHES}, 2015.
-\bibitem{b6} M. Aseeri, Y. Zhuang, and M. Alkatheiri, ``A machine learning-based security vulnerability study on XOR PUFs for resource-constraint Internet of Things,'' in \emph{Proc. IEEE Int. Congress on Internet of Things (ICIOT)}, 2018.
+\bibitem{b6} A. O. Aseeri, Y. Zhuang, and M. S. Alkatheiri, ``A machine learning-based security vulnerability study on XOR PUFs for resource-constraint Internet of Things,'' in \emph{Proc. IEEE Int. Congress on Internet of Things (ICIOT)}, 2018.
 \bibitem{b7} P. H. Nguyen \emph{et al.}, ``The interpose PUF: Secure PUF design against state-of-the-art machine learning attacks,'' \emph{IACR TCHES}, 2019.
 \bibitem{b8} N. Wisiol \emph{et al.}, ``Splitting the interpose PUF: A novel modeling attack strategy,'' \emph{IACR TCHES}, 2020.
 \bibitem{b9} N. Wisiol \emph{et al.}, ``Neural network modeling attacks on arbiter-PUF-based designs,'' \emph{IEEE Trans. Inf. Forensics Security}, vol. 17, 2022.
