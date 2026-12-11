@@ -1,0 +1,3 @@
+labels,N_90,success_rate,mean_time_s_at_N90,N_max,mean_acc_at_N_max,mean_acc_stable_only_at_N_max
+single,20000,0.6,0.9676972127999306,80000,0.9775000095367432,1.0
+majority,20000,0.6,1.952173612200022,80000,0.9787600040435791,1.0

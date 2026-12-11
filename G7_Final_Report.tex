@@ -33,7 +33,7 @@
 \midrule
 Samuel Fong      & \todo{UF ID} \\
 Adrian Cortlandt & 45002901 \\
-Kyle Jeter       & \todo{UF ID} \\
+Kyle Jeter       & 73929527 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -231,7 +231,34 @@ $=\mathrm{mean}\,\max(m,15-m)/15$ for $m$ ones), used for noise statistics only;
 several noise levels (3 instances, $2\cdot10^5$ challenges each); and
 (iii) by training our attack on a simulated noisy 4-XOR PUF and scoring it
 against both noisy and stable responses.
+\subsection{Extensions: 6-XOR PUF and repeated measurements}
+\textbf{6-XOR PUF.} We also ran the Part B attack on
+\texttt{xor\_k6\_train.npz}, which has 2M CRPs. We did not change the model,
+the settings or the way the data is split, so 1.98M CRPs are used for
+training. We tried $N=200$k, 500k and 1M training CRPs with seeds 0--2. The
+final model uses all 1.98M CRPs and five restarts (seeds 1000--1004), and the
+restart with the best validation accuracy makes \texttt{pred\_xor\_k6.txt}.
 
+\textbf{Repeated measurements.} \texttt{xor\_k4\_repeated.npz} has 100{,}000
+challenges of a 4-XOR PUF, and each challenge was measured 15 times. This is a
+different, noisier PUF instance than \texttt{xor\_k4\_train.npz}, so we train a
+separate model on it. From the same challenges we made two sets of labels.
+\emph{Single} uses one of the 15 measurements, picked at random, which is what
+an eavesdropper would see. \emph{Majority} uses the majority vote of all 15.
+We split the data the same way as in Part B (the last 20{,}000 challenges are
+held out). The validation set uses the same kind of labels as the training
+set, but the holdout accuracy is always checked against the majority labels,
+because they are the closest thing we have to the stable responses used for
+grading. We also check accuracy on only the challenges where all 15
+measurements agree (78.8\% of them). We tried $N=5$k to 80k challenges with
+seeds 0--4. The final model is trained on the majority labels of all 80k
+training challenges with five restarts and makes
+\texttt{pred\_xor\_k4\_repeated.txt}.
+
+\textbf{Hardware.} Both experiments were run with \texttt{part\_b\_k6.py} and
+\texttt{part\_b\_repeated.py} on a 2-core cloud Linux machine (Intel Xeon,
+2.3\,GHz, Python 3.13, PyTorch 2.15, CPU only), so their times cannot be
+compared directly with the laptop times in the rest of this report.
 \subsection{Setup}
 Python 3.9.13, NumPy 2.0.2, scikit-learn 1.6.1, PyTorch 2.8 (CPU only),
 on an Intel Core Ultra 7 255H laptop (16 threads, 15\,GB RAM). All seeds are
@@ -413,7 +440,66 @@ noise level; dotted lines: our holdout accuracies; dashed: ceiling from the
 repeated-measurement set.}
 \label{fig:noise}
 \end{figure}
+\subsection{Extensions}\label{sec:ext}
+\textbf{6-XOR PUF.} With 200k CRPs, none of the three runs learned the PUF:
+they all stayed at about 50\%, which is the same as guessing. With 500k CRPs,
+two of the three runs worked and reached 96.4\%, so the attack needs about
+$5\cdot10^5$ CRPs (Table~\ref{tab:k6}). More data did not make every run work:
+with 1M CRPs two of three runs worked again, and with all 1.98M CRPs four of
+five did. Whether a run works depends a lot on its random starting weights, so
+it is important to try several restarts. Our final model gets 96.4\% on the
+holdout set, which is about the best possible given the noise (the same kind of
+simulation as in Fig.~\ref{fig:noise}, with noisiness 0.02, predicts a limit of
+96.3\% for $k=6$). For comparison, R\"uhrmair \emph{et al.} \cite{b2} needed
+200k noise-free CRPs and 31 hours on one core. We needed more CRPs because our
+data is noisy, but training took only about 6 minutes on two cores, including
+all five restarts.
 
+\begin{table}[htbp]
+\caption{6-XOR PUF: training CRPs vs.\ results (2-core machine)}
+\begin{center}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{CRPs} & \textbf{Runs $\geq$90\%} & \textbf{Acc.\ of working runs} & \textbf{Time per run} \\
+\hline
+200k          & 0/3 & --     & 3\,s \\
+500k          & 2/3 & 96.4\% & 15\,s \\
+1M            & 2/3 & 96.5\% & 28--77\,s \\
+1.98M (final) & 4/5 & 96.4\% & 32--117\,s \\
+\hline
+\end{tabular}
+\label{tab:k6}
+\end{center}
+\end{table}
+
+\textbf{Repeated measurements.} Fig.~\ref{fig:rep} compares training on one
+measurement per challenge with training on the majority vote of all 15. Both
+need about the same number of challenges: no run works with 15k or fewer, three
+of five runs work at 20k, and all of them work at 80k. (At 30k only two of five
+majority-vote runs worked, but this is the same random-start effect we saw at
+$k=6$, not a real difference.) The difference is in accuracy. With 20k
+challenges, the majority-vote models reach 97.8\%, compared with 97.2\% for the
+single-measurement models. With 80k challenges the two are almost the same
+(97.9\% vs.\ 97.8\%). On challenges where all 15 measurements agree, the models
+are right at least 99.99\% of the time, so almost all of the remaining 2\%
+error comes from unstable challenges, where even the majority vote is not a
+reliable answer. In other words, the majority vote cleans up the noisy labels,
+which helps when there is not much training data. However, it takes 15
+measurements per challenge and does not reduce how many challenges the attacker
+needs, so it does not help the attacker much. A reliability-based attack
+\cite{b5}, which looks at how often a response flips instead of only the
+majority, could make better use of this data. Our final model gets 97.8\% on
+the holdout majority labels.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{PartB_Repeated.png}}
+\caption{Repeated-measurement 4-XOR PUF: models trained on one measurement
+vs.\ the majority vote of 15 measurements per challenge (5 seeds each). Left:
+fraction of runs that reached 90\%. Right: holdout accuracy of the runs that
+worked (scored on majority labels).}
+\label{fig:rep}
+\end{figure}
 \subsection{Comparison with the literature}
 \textbf{Arbiter PUF.} R\"uhrmair \emph{et al.} \cite{b2} report (their
 Table~1) that LR on a 64-bit arbiter PUF reaches 95\% with 640 CRPs, 99\%
@@ -503,10 +589,18 @@ scripts. Next, I would like to try other attack and testing methods, such as
 a neural network or a reliability-based attack that uses repeated
 measurements, and other ways of gathering data, to see whether they need
 fewer CRPs.
-\todo{Kyle Jeter: personal comments.}
+
+\emph{Kyle Jeter:} I worked on two of the graduate-level extensions of Part B including the attack on the 6-XOR PUF and an experiment
+on the repeated-measurement 4-XOR data set. I also contributed with the number checking particularly with the report against our logs.
+The 6-XOR results showed me that adding chains raises the attacker's cost but does not stop the attack. However, using around 500k CRPs that
+with high noise was enough to break it. The repeated-measurement experiment was tougher than expected, and majority voting only helped when 
+training data was low, and runs with too few CRPs failed no matter what the labels were. If I had more time to work on the project, I would
+run more seeds and try a true reliability-based attack on the repeated data.
 
 \textbf{Use of AI tools.}
 \todo{The course requires stating which AI tools were used and for what.}
+Kyle Jeter used Claude to check the report's numbers against the
+logs and to fix parts of \texttt{part\_b\_k6.py} and \texttt{part\_b\_repeated.py}.
 
 \begin{thebibliography}{00}
 \bibitem{b1} U. R\"uhrmair \emph{et al.}, ``PUF modeling attacks on simulated and silicon data,'' \emph{IEEE Trans. Inf. Forensics Security}, vol. 8, no. 11, pp. 1876--1891, 2013.

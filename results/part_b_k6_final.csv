@@ -1,0 +1,2 @@
+k,N_train,val_acc,holdout_acc,restarts,restarts_ok,total_train_s,test_frac_ones
+6,1980000,0.9666000008583069,0.9643999934196472,5,4,339.800368615,0.4981
