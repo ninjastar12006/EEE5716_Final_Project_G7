@@ -1,0 +1,2 @@
+N_train,val_acc,holdout_acc,total_train_s,test_file,test_frac_ones
+80000,0.9843000173568726,0.9782000184059143,16.160661565000055,data/xor_k4_repeated_test_challenges.npz,0.4923
